@@ -20,21 +20,44 @@ class MarkController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        $subjects = Subject::all(); // Пример данных
-    $students = User::all(); // Пример данных
-
-    return view('marks.create', compact('subjects', 'students'));
+    public function create($group)
+{
+    $students = User::where('group_id', $group)->get();
+    if ($students->isEmpty()) {
+        abort(404, 'Группа не найдена');
     }
+    // Получаем все предметы
+    $subjects = Subject::all();
+
+    // Фильтруем студентов по группе
+
+
+    // Передаем данные в представление
+    return view('marks.create', compact('subjects', 'students', 'group'));
+}
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        //
-    }
+{
+    // Валидация данных
+    $request->validate([
+        'student_name' => 'required|exists:users,id', // Проверка, что студент существует
+        'subject_name' => 'required|exists:subjects,id', // Проверка, что предмет существует
+        'mark' => 'required|integer|min:1|max:5', // Оценка от 1 до 5
+    ]);
+
+    // Создание записи в базе данных
+    Mark::create([
+        'student_id' => $request->input('student_name'), // ID студента
+        'subject_id' => $request->input('subject_name'), // ID предмета
+        'mark' => $request->input('mark'), // Оценка
+    ]);
+
+    // Редирект с сообщением об успехе
+    return redirect()->back();
+}
 
     /**
      * Display the specified resource.

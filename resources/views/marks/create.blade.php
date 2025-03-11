@@ -5,7 +5,7 @@
     <label for="subject_name">Название предмета:</label>
     <select name="subject_name" id="subject_name">
         @foreach($subjects as $subject)
-            <option value="{{ $subject }}">{{ $subject->full_name }}</option>
+            <option value="{{ $subject->id }}">{{ $subject->name }}</option>
         @endforeach
     </select>
 
@@ -13,7 +13,7 @@
     <label for="student_name">Имя ученика:</label>
     <select name="student_name" id="student_name">
         @foreach($students as $student)
-            <option value="{{ $student }}">{{ $student->name }}</option>
+            <option value="{{ $student->id }}">{{ $student->name }}</option>
         @endforeach
     </select>
 
