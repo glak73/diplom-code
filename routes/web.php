@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\MarkController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,4 +18,5 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 Route::resource('subjects', SubjectController::class);
+Route::resource('marks', MarkController::class);
 require __DIR__.'/auth.php';

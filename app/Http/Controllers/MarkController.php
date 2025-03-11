@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mark;
+use App\Models\Subject;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class MarkController extends Controller
@@ -12,7 +14,7 @@ class MarkController extends Controller
      */
     public function index()
     {
-        return view('mark.create');
+
     }
 
     /**
@@ -20,7 +22,10 @@ class MarkController extends Controller
      */
     public function create()
     {
-        //
+        $subjects = Subject::all(); // Пример данных
+    $students = User::all(); // Пример данных
+
+    return view('marks.create', compact('subjects', 'students'));
     }
 
     /**
