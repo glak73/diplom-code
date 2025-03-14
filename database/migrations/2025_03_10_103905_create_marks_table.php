@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('student_id'); // Добавляем столбец student_id
             $table->unsignedBigInteger('subject_id');
             $table->unsignedTinyInteger('mark');
+            $table->unsignedTinyInteger('semester');
 
             $table->timestamps();
             $table->foreign('student_id')->references('id')->on('users')->onDelete('cascade');

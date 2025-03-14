@@ -14,4 +14,16 @@ class Mark extends Model
         'subject_id',
         'mark'
     ];
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
+    /**
+     * Получить предмет, к которому относится оценка.
+     */
+    public function subject()
+    {
+        return $this->belongsTo(Subject::class, 'subject_id');
+    }
 }

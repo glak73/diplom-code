@@ -18,6 +18,7 @@ class CreateGroupsTable extends Migration
             $table->unsignedTinyInteger('course_number'); // Номер курса (например, 1-5)
             $table->string('group_name'); // Название группы
             $table->boolean('after_9th_grade')->default(true); // Булево значение: пришел ли студент после 9 класса
+            $table->json('subjects')->nullable();
         });
     }
 

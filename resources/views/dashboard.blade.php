@@ -1,17 +1,40 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>Ваши оценки</h1>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
-            </div>
-        </div>
+        @foreach($subjectsBySemester as $semester => $subjects)
+            <h2 class="mt-4">Семестр {{ $semester }}</h2>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Название предмета</th>
+                        <th>Оценка</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($subjects as $subject)
+                        <tr>
+                            <td>{{ $subject['subject_name'] }}</td>
+                            <td>
+                                @if(isset($marks[$subject['subject_id']]))
+                                    {{ $marks[$subject['subject_id']]->mark }}
+                                @else
+                                    Оценка еще не стоит
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endforeach
     </div>
-</x-app-layout>
+</body>
+</html>

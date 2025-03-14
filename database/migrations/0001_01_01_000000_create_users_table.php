@@ -17,9 +17,10 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('role')->default('student');
             $table->unsignedBigInteger('group_id')->nullable();
+            $table->unsignedTinyInteger('course_number')->nullable()->default(1);
             $table->boolean('is_budgetary')->default(true);
             $table->string('password');
-
+            $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

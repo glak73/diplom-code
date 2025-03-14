@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('full_name');
             $table->unsignedBigInteger('teacher_id');
             $table->foreign('teacher_id')->references('id')->on('users')->onDelete('cascade');
+            $table->json('semesters')->nullable();
         });
     }
 
