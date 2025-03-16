@@ -12,7 +12,9 @@ class Mark extends Model
     protected $fillable = [
         'student_id',
         'subject_id',
-        'mark'
+        'mark',
+        'semester',
+
     ];
     public function student()
     {

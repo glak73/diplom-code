@@ -20,43 +20,34 @@ class MarkController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create($group)
-{
-    $students = User::where('group_id', $group)->get();
-    if ($students->isEmpty()) {
-        abort(404, 'Группа не найдена');
+    public function create(Request $request)
+    {
+        $student = User::findOrFail($request->student_id);
+        $subject = Subject::findOrFail($request->subject_id);
+
+        return view('marks.create', compact('student', 'subject'));
     }
-    // Получаем все предметы
-    $subjects = Subject::all();
 
-    // Фильтруем студентов по группе
-
-
-    // Передаем данные в представление
-    return view('marks.create', compact('subjects', 'students', 'group'));
-}
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
 {
     // Валидация данных
     $request->validate([
-        'student_name' => 'required|exists:users,id', // Проверка, что студент существует
-        'subject_name' => 'required|exists:subjects,id', // Проверка, что предмет существует
-        'mark' => 'required|integer|min:1|max:5', // Оценка от 1 до 5
+        'student_id' => 'required|exists:users,id',
+        'subject_id' => 'required|exists:subjects,id',
+        'mark' => 'required|integer|min:2|max:5',
+        'semester' => 'required|integer|min:1|max:8', // Добавлено правило для semester
     ]);
 
-    // Создание записи в базе данных
+    // Создание записи в таблице marks
     Mark::create([
-        'student_id' => $request->input('student_name'), // ID студента
-        'subject_id' => $request->input('subject_name'), // ID предмета
-        'mark' => $request->input('mark'), // Оценка
+        'student_id' => $request->student_id,
+        'subject_id' => $request->subject_id,
+        'mark' => $request->mark,
+        'semester' => $request->semester, // Добавлено значение semester
     ]);
 
-    // Редирект с сообщением об успехе
-    return redirect()->back();
+    // Перенаправление с сообщением об успехе
+    return redirect()->route('dashboard')->with('success', 'Оценка успешно добавлена.');
 }
 
     /**
