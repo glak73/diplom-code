@@ -49,4 +49,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Mark::class, 'student_id');
     }
+    public function group()
+    {
+        return $this->belongsTo(StudentGroup::class);
+    }
 }

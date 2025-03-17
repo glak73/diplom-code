@@ -14,4 +14,14 @@ class StudentGroup extends Model
         'after_9th_grade',
 
     ];
+    public function subjects()
+    {
+        return $this->belongsToMany(Subject::class, 'group_subject', 'group_id', 'subject_id');
+    }
+
+    // Отношение к студентам
+    public function students()
+    {
+        return $this->hasMany(User::class, 'group_id');
+    }
 }

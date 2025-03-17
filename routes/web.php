@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MarkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Middleware\EnsureUserIsTeacher;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 Route::get('marks/create', [MarkController::class, 'create'])->name('marks.create')->middleware(EnsureUserIsTeacher::class);
 Route::post('marks/', [MarkController::class, 'store'])->name('marks.store')->middleware(EnsureUserIsTeacher::class);
@@ -20,13 +21,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 Route::resource('subjects', SubjectController::class);
-//Route::resource('marks', MarkController::class);
-require __DIR__.'/auth.php';
+
 Route::post('/group/create', [DashboardController::class, 'createGroup'])
     ->name('group.create')
-    ->middleware('auth');
-
-// Маршрут для регистрации студента
+    ->middleware('auth', EnsureUserIsAdmin::class);
 Route::post('/student/register', [DashboardController::class, 'registerStudent'])
     ->name('student.register')
-    ->middleware('auth');
+    ->middleware('auth', EnsureUserIsAdmin::class);
+    require __DIR__ . '/auth.php';
