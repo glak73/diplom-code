@@ -17,6 +17,10 @@
     </style>
 </head>
 <body>
+    <form action="{{route('logout')}}" method="POST">
+        @csrf
+        <button type="submit">выйти из учетной записи</button>
+    </form>
     <div class="container mt-5">
         <h1>Панель учителя</h1>
 

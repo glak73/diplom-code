@@ -22,3 +22,11 @@ Route::middleware('auth')->group(function () {
 Route::resource('subjects', SubjectController::class);
 //Route::resource('marks', MarkController::class);
 require __DIR__.'/auth.php';
+Route::post('/group/create', [DashboardController::class, 'createGroup'])
+    ->name('group.create')
+    ->middleware('auth');
+
+// Маршрут для регистрации студента
+Route::post('/student/register', [DashboardController::class, 'registerStudent'])
+    ->name('student.register')
+    ->middleware('auth');

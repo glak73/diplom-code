@@ -1,10 +1,13 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Subject;
+use App\Models\StudentGroup;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DashboardController extends Controller
 {
@@ -47,7 +50,7 @@ class DashboardController extends Controller
 
             // Если предметы не найдены, возвращаем ошибку
             if ($subjects->isEmpty()) {
-                return redirect()->route('login')->with('error', 'Предметы не найдены.');
+                return redirect()->route('dashboard')->with('error', 'Предметы не найдены.');
             }
 
             // Массив для хранения данных о группах и студентах для каждого предмета
@@ -85,7 +88,84 @@ class DashboardController extends Controller
             return view('teacher_dashboard', compact('subjectsData'));
         }
 
+        // Если пользователь - администратор
+        if ($user->role === 'admin') {
+            // Получаем статистику по успеваемости для каждого предмета и группы
+            $subjects = DB::table('subjects')->get();
+            $groups = DB::table('student_groups')->get();
+
+            $statistics = [];
+
+            foreach ($subjects as $subject) {
+                $subjectStatistics = [];
+
+                foreach ($groups as $group) {
+                    // Получаем средний балл по предмету для группы
+                    $averageMark = DB::table('marks')
+                        ->join('users', 'marks.student_id', '=', 'users.id')
+                        ->where('marks.subject_id', $subject->id)
+                        ->where('users.group_id', $group->id)
+                        ->avg('marks.mark');
+
+                    $subjectStatistics[] = [
+                        'group_name' => $group->group_name,
+                        'average_mark' => $averageMark ? round($averageMark, 2) : 'Нет данных',
+                    ];
+                }
+
+                $statistics[] = [
+                    'subject_name' => $subject->full_name,
+                    'groups' => $subjectStatistics,
+                ];
+            }
+
+            // Передаем данные в представление
+            return view('admin_dashboard', compact('statistics', 'groups'));
+        }
+
         // Если роль пользователя не определена, перенаправляем на страницу входа
         return redirect()->route('login');
+    }
+    public function createGroup(Request $request)
+    {
+        // Валидация данных
+        $request->validate([
+            'group_name' => 'required|string|max:255',
+            'course_number' => 'required|integer|min:1|max:5',
+            'after_9th_grade' => 'required|boolean',
+            'subjects' => 'required|json',
+        ]);
+
+        // Создание новой группы
+        StudentGroup::create([
+            'group_name' => $request->group_name,
+            'course_number' => $request->course_number,
+            'after_9th_grade' => $request->after_9th_grade,
+            'subjects' => $request->subjects,
+        ]);
+
+        return redirect()->route('dashboard')->with('success', 'Группа успешно создана.');
+    }
+    public function registerStudent(Request $request)
+    {
+        // Валидация данных
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+            'group_id' => 'required|exists:student_groups,id',
+        ]);
+
+        // Создание нового студента
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'student',
+            'group_id' => $request->group_id,
+            'is_budgetary' => true, // По умолчанию студент бюджетник
+        ]);
+
+        return redirect()->route('dashboard')->with('success', 'Студент успешно зарегистрирован.');
     }
 }
