@@ -1,29 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .toggle-icon {
-            cursor: pointer;
-            margin-left: 10px;
-            font-size: 1.2em;
-        }
-        .collapsible {
-            display: block; /* По умолчанию блоки развернуты */
-        }
-    </style>
-</head>
-<body>
-    <form action="{{route('logout')}}" method="POST">
-        @csrf
-        <button type="submit">выйти из учетной записи</button>
-    </form>
-    <div class="container mt-5">
-        <h1>Панель учителя</h1>
+@extends('layouts.app')
 
+@section('header')
+    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        Панель учителя
+    </h2>
+@endsection
+
+@section('content')
+    <div class="container mt-5">
         <!-- Перебираем все предметы -->
         @foreach($subjectsData as $data)
             <div class="mt-4">
@@ -114,5 +98,4 @@
             }
         }
     </script>
-</body>
-</html>
+@endsection

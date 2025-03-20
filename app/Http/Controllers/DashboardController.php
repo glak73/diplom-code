@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use App\Http\Requests\StudentRequest;
-use App\Http\Requests\GroupRequest;
+
 
 class DashboardController extends Controller
 {
@@ -40,60 +39,59 @@ class DashboardController extends Controller
      * Логика для студента.
      */
     protected function studentDashboard($user)
-    {
-        // Получаем группу студента с предметами
-        $group = StudentGroup::with('subjects')->find($user->group_id);
+{
+    // Получаем группу студента
+    $group = StudentGroup::find($user->group_id);
 
-        if (!$group) {
-            return redirect()->route('dashboard')->with('error', 'Группа не найдена.');
-        }
-
-        // Группируем предметы по семестрам
-        $subjectsBySemester = $group->subjects->groupBy('semester');
-
-        // Получаем оценки студента
-        $marks = $user->marks()
-            ->with('subject')
-            ->get()
-            ->keyBy('subject_id');
-
-        // Передаем данные в представление
-        return view('dashboard', compact('subjectsBySemester', 'marks'));
+    if (!$group) {
+        return redirect()->route('dashboard')->with('error', 'Группа не найдена.');
     }
+
+    // Извлекаем предметы из JSON-поля
+    $subjects = collect(json_decode($group->subjects, true));
+
+    // Группируем предметы по семестрам
+    $subjectsBySemester = $subjects->groupBy('semester');
+
+    // Получаем оценки студента
+    $marks = $user->marks()
+        ->with('subject')
+        ->get()
+        ->keyBy('subject_id');
+
+    // Передаем данные в представление
+    return view('dashboard.student', compact('subjectsBySemester', 'marks'));
+}
 
     /**
      * Логика для учителя.
      */
     protected function teacherDashboard($user)
-    {
-        // Получаем все предметы, которые ведет учитель
-        $subjects = Subject::where('teacher_id', $user->id)->get();
+{
+    // Получаем все предметы, которые ведет учитель
+    $subjects = Subject::where('teacher_id', $user->id)->get();
 
-        if ($subjects->isEmpty()) {
-            return redirect()->route('dashboard')->with('error', 'Предметы не найдены.');
-        }
 
-        // Формируем данные для представления
-        $subjectsData = $subjects->map(function ($subject) {
-            // Получаем группы, в которых изучается этот предмет
-            $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
-                ->get();
+    $subjectsData = $subjects->map(function ($subject) {
 
-            // Получаем студентов из этих групп
-            $students = $groups->flatMap(function ($group) {
-                return $group->students;
-            });
+        $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
+            ->get();
 
-            return [
-                'subject' => $subject,
-                'groups' => $groups,
-                'students' => $students,
-                'semesters' => json_decode($subject->semesters, true),
-            ];
+
+        $students = $groups->flatMap(function ($group) {
+            return $group->students;
         });
 
-        return view('teacher_dashboard', compact('subjectsData'));
-    }
+        return [
+            'subject' => $subject,
+            'groups' => $groups,
+            'students' => $students,
+            'semesters' => json_decode($subject->semesters, true),
+        ];
+    });
+
+    return view('dashboard.teacher', compact('subjectsData'));
+}
 
     /**
      * Логика для администратора.
@@ -101,6 +99,7 @@ class DashboardController extends Controller
     protected function adminDashboard()
     {
         // Получаем все предметы и группы с жадной загрузкой
+
         $subjects = Subject::with('marks.student.group')->get();
         $groups = StudentGroup::all();
 
@@ -120,37 +119,9 @@ class DashboardController extends Controller
                 }),
             ];
         });
-
-        return view('admin_dashboard', compact('statistics', 'groups'));
+        $subjects = Subject::all();
+        return view('dashboard.admin', compact('statistics', 'groups', 'subjects'));
     }
-    public function createGroup(GroupRequest $request)
-    {
-        // Валидация данных выполняется автоматически в GroupRequest
 
-        // Создание новой группы
-        StudentGroup::create([
-            'group_name' => $request->group_name,
-            'course_number' => $request->course_number,
-            'after_9th_grade' => $request->after_9th_grade,
-            'subjects' => $request->subjects,
-        ]);
 
-        return redirect()->route('dashboard')->with('success', 'Группа успешно создана.');
-    }
-    public function registerStudent(StudentRequest $request)
-    {
-        // Валидация данных выполняется автоматически в StudentRequest
-
-        // Создание нового студента
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'student',
-            'group_id' => $request->group_id,
-            'is_budgetary' => true, // По умолчанию студент бюджетник
-        ]);
-
-        return redirect()->route('dashboard')->with('success', 'Студент успешно зарегистрирован.');
-    }
 }
