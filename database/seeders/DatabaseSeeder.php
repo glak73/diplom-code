@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
             UsersTableSeeder::class, // Сидер для создания пользователей
             SubjectsTableSeeder::class,
             GroupsTableSeeder::class, // Сидер для создания групп
-           // MarksTableSeeder::class, // Сидер для создания оценок
+            MarksTableSeeder::class, // Сидер для создания оценок
         ]);
     }
 }

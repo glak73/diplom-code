@@ -29,4 +29,6 @@ Route::post('/group/create', [AdminController::class, 'createGroup'])
 Route::post('/user/register', [AdminController::class, 'registerUser'])
     ->name('user.register')
     ->middleware('auth', EnsureUserIsAdmin::class);
+    Route::get('/admin/groups/{group}/detailed-statistics', [AdminController::class, 'detailedGroupStatistics'])
+    ->name('admin.group.detailed-statistics');
 require __DIR__ . '/auth.php';

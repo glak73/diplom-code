@@ -35,6 +35,7 @@
                             <tr>
                                 <th>Группа</th>
                                 <th>Средний балл</th>
+                                <th>Детальная статистика</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,6 +43,11 @@
                                 <tr>
                                     <td>{{ $groupStat['group_name'] }}</td>
                                     <td>{{ $groupStat['average_mark'] }}</td>
+                                    <td>
+                                        <a href="{{ route('admin.group.detailed-statistics', $groupStat['group_id']) }}" class="btn btn-info btn-sm">
+                                            Подробнее
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -101,82 +107,83 @@
         <button class="btn btn-secondary mb-3" id="toggleUserForm">Свернуть форму регистрации пользователя</button>
 
         <!-- Форма для регистрации нового пользователя -->
-        <form id="registrationForm" action="{{ route('user.register') }}" method="POST">
-            @csrf
-            <!-- Поле для выбора роли -->
-            <div class="mb-3">
-                <label for="role" class="form-label">Роль</label>
-                <select name="role" id="role" class="form-control" required>
-                    <option value="student">Студент</option>
-                    <option value="teacher">Преподаватель</option>
-                </select>
-                @error('role')
-                    <div class="text-danger">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <!-- Общие поля для всех пользователей -->
-            <div class="mb-3">
-                <label for="name" class="form-label">Имя</label>
-                <input type="text" name="name" class="form-control" required>
-                @error('name')
-                    <div class="text-danger">{{ $message }}</div>
-                @enderror
-            </div>
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" required>
-                @error('email')
-                    <div class="text-danger">{{ $message }}</div>
-                @enderror
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Пароль</label>
-                <input type="password" name="password" class="form-control" required>
-                @error('password')
-                    <div class="text-danger">{{ $message }}</div>
-                @enderror
-            </div>
-            <div class="mb-3">
-                <label for="password_confirmation" class="form-label">Подтверждение пароля</label>
-                <input type="password" name="password_confirmation" class="form-control" required>
-            </div>
-
-            <!-- Поля, специфичные для студентов -->
-            <div id="studentFields">
+        <div id="userFormSection"> <!-- Добавлен div с id="userFormSection" -->
+            <form id="registrationForm" action="{{ route('user.register') }}" method="POST">
+                @csrf
+                <!-- Поле для выбора роли -->
                 <div class="mb-3">
-                    <label for="group_id" class="form-label">Группа</label>
-                    <select name="group_id" id="group_id" class="form-control">
-                        @foreach($groups as $group)
-                            <option value="{{ $group->id }}">{{ $group->group_name }}</option>
-                        @endforeach
+                    <label for="role" class="form-label">Роль</label>
+                    <select name="role" id="role" class="form-control" required>
+                        <option value="student">Студент</option>
+                        <option value="teacher">Преподаватель</option>
                     </select>
-                    @error('group_id')
+                    @error('role')
                         <div class="text-danger">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="mb-3">
-                    <label for="course_number" class="form-label">Номер курса</label>
-                    <input type="number" name="course_number" id="course_number" class="form-control" min="1" max="5">
-                    @error('course_number')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="mb-3">
-                    <label for="is_budgetary" class="form-label">Бюджетная основа?</label>
-                    <select name="is_budgetary" id="is_budgetary" class="form-control">
-                        <option value="1">Да</option>
-                        <option value="0">Нет</option>
-                    </select>
-                    @error('is_budgetary')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
 
-            <button type="submit" class="btn btn-primary">Зарегистрировать</button>
-        </form>
-        </div>
+                <!-- Общие поля для всех пользователей -->
+                <div class="mb-3">
+                    <label for="name" class="form-label">Имя</label>
+                    <input type="text" name="name" class="form-control" required>
+                    @error('name')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                    @error('email')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Пароль</label>
+                    <input type="password" name="password" class="form-control" required>
+                    @error('password')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3">
+                    <label for="password_confirmation" class="form-label">Подтверждение пароля</label>
+                    <input type="password" name="password_confirmation" class="form-control" required>
+                </div>
+
+                <!-- Поля, специфичные для студентов -->
+                <div id="studentFields">
+                    <div class="mb-3">
+                        <label for="group_id" class="form-label">Группа</label>
+                        <select name="group_id" id="group_id" class="form-control">
+                            @foreach($groups as $group)
+                                <option value="{{ $group->id }}">{{ $group->group_name }}</option>
+                            @endforeach
+                        </select>
+                        @error('group_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="course_number" class="form-label">Номер курса</label>
+                        <input type="number" name="course_number" id="course_number" class="form-control" min="1" max="5">
+                        @error('course_number')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="is_budgetary" class="form-label">Бюджетная основа?</label>
+                        <select name="is_budgetary" id="is_budgetary" class="form-control">
+                            <option value="1">Да</option>
+                            <option value="0">Нет</option>
+                        </select>
+                        @error('is_budgetary')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Зарегистрировать</button>
+            </form>
+        </div> <!-- Закрывающий тег div -->
     </div>
 
     <script>

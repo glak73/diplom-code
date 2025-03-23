@@ -97,31 +97,42 @@ class DashboardController extends Controller
      * Логика для администратора.
      */
     protected function adminDashboard()
-    {
-        // Получаем все предметы и группы с жадной загрузкой
+{
+    // Получаем все предметы с жадной загрузкой оценок, студентов и групп
+    $subjects = Subject::with(['marks.student.group'])->get();
 
-        $subjects = Subject::with('marks.student.group')->get();
-        $groups = StudentGroup::all();
+    // Получаем все группы
+    $groups = StudentGroup::all();
 
-        // Формируем статистику по успеваемости
-        $statistics = $subjects->map(function ($subject) use ($groups) {
-            return [
-                'subject_name' => $subject->full_name,
-                'groups' => $groups->map(function ($group) use ($subject) {
-                    $averageMark = $subject->marks
-                        ->where('student.group_id', $group->id)
-                        ->avg('mark');
+    // Формируем статистику по успеваемости
+    $statistics = $subjects->map(function ($subject) use ($groups) {
+        return [
+            'subject_name' => $subject->full_name,
+            'groups' => $groups->map(function ($group) use ($subject) {
+                // Фильтруем оценки по группе
+                $marksForGroup = $subject->marks->filter(function ($mark) use ($group) {
+                    // Проверяем, что у студента есть группа и она совпадает с текущей
+                    return $mark->student && $mark->student->group_id === $group->id;
+                });
 
-                    return [
-                        'group_name' => $group->group_name,
-                        'average_mark' => $averageMark ? round($averageMark, 2) : 'Нет данных',
-                    ];
-                }),
-            ];
-        });
-        $subjects = Subject::all();
-        return view('dashboard.admin', compact('statistics', 'groups', 'subjects'));
-    }
+                // Вычисляем средний балл для группы
+                $averageMark = $marksForGroup->avg('mark');
+
+                return [
+                    'group_id' => $group->id, // Добавляем ID группы
+                    'group_name' => $group->group_name,
+                    'average_mark' => $averageMark ? round($averageMark, 2) : 'Нет данных',
+                ];
+            }),
+        ];
+    });
+
+    // Получаем все предметы для формы добавления группы
+    $subjects = Subject::all();
+
+    // Возвращаем представление с данными
+    return view('dashboard.admin', compact('statistics', 'groups', 'subjects'));
+}
 
 
 }

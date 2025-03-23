@@ -8,36 +8,64 @@ use Illuminate\Support\Facades\DB;
 class MarksTableSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Заполняет таблицу marks данными.
      *
      * @return void
      */
     public function run()
     {
-        // Очистка таблицы перед заполнением
+        // Очищаем таблицу перед заполнением
         DB::table('marks')->truncate();
 
-        // Получаем всех студентов из таблицы users
+        // Получаем всех студентов (role = 'student')
         $students = DB::table('users')->where('role', 'student')->get();
 
-        // Количество предметов
-        $numberOfSubjects = 10;
+        // Получаем все предметы
+        $subjects = DB::table('subjects')->get();
 
-        // Генерация оценок для каждого студента
+        // Массив для хранения оценок
+        $marks = [];
+
+        // Для каждого студента
         foreach ($students as $student) {
-            for ($subjectId = 1; $subjectId <= $numberOfSubjects; $subjectId++) {
-                // Генерация случайной оценки от 2 до 5
-                $mark = rand(2, 5);
+            // Получаем группу студента
+            $groupId = $student->group_id;
 
-                // Вставка данных в таблицу marks
-                DB::table('marks')->insert([
-                    'student_id' => $student->id,
-                    'subject_id' => $subjectId,
-                    'mark' => $mark,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+            // Получаем предметы для группы (из сидера групп)
+            $groupSubjects = DB::table('student_groups')
+                ->where('id', $groupId)
+                ->value('subjects');
+
+            $groupSubjects = json_decode($groupSubjects, true);
+
+            // Для каждого предмета в группе
+            foreach ($groupSubjects as $subject) {
+                // Получаем семестры, в которых изучается предмет
+                $subjectSemesters = DB::table('subjects')
+                    ->where('id', $subject['subject_id'])
+                    ->value('semesters');
+
+                $subjectSemesters = json_decode($subjectSemesters, true);
+
+                // Для каждого семестра
+                foreach ($subjectSemesters as $semester) {
+                    // Генерируем случайную оценку от 2 до 5
+                    $mark = rand(2, 5);
+
+                    // Добавляем оценку в массив
+                    $marks[] = [
+                        'student_id' => $student->id,
+                        'subject_id' => $subject['subject_id'],
+                        'mark' => $mark,
+                        'semester' => $semester,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
             }
         }
+
+        // Вставляем данные в таблицу marks
+        DB::table('marks')->insert($marks);
     }
 }
