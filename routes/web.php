@@ -9,9 +9,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 Route::get('marks/create', [MarkController::class, 'create'])->name('marks.create')->middleware(EnsureUserIsTeacher::class);
 Route::post('marks/', [MarkController::class, 'store'])->name('marks.store')->middleware(EnsureUserIsTeacher::class);
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [DashboardController::class, 'index'])->middleware(['auth', 'verified']);
 
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
@@ -30,5 +28,5 @@ Route::post('/user/register', [AdminController::class, 'registerUser'])
     ->name('user.register')
     ->middleware('auth', EnsureUserIsAdmin::class);
     Route::get('/admin/groups/{group}/detailed-statistics', [AdminController::class, 'detailedGroupStatistics'])
-    ->name('admin.group.detailed-statistics');
+    ->name('admin.group.detailed-statistics')->middleware('auth', EnsureUserIsAdmin::class);
 require __DIR__ . '/auth.php';

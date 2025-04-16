@@ -67,44 +67,70 @@ class AdminController extends Controller
         $roleName = $validatedData['role'] === 'student' ? 'Студент' : 'Преподаватель';
         return redirect()->route('dashboard')->with('success', "$roleName успешно зарегистрирован.");
     }
+    // Контроллер
+// Контроллер
     public function detailedGroupStatistics(StudentGroup $group)
     {
-        // Получаем студентов группы
-        $students = User::where('group_id', $group->id)->get();
+        $students = User::with([
+            'marks' => function ($query) {
+                $query->with('subject')->orderBy('semester');
+            }
+        ])
+            ->where('group_id', $group->id)
+            ->where('role', 'student')
+            ->get();
 
-        // Собираем статистику по каждому студенту
         $studentsStatistics = $students->map(function ($student) {
-            // Оценки студента
-            $marks = Mark::where('student_id', $student->id)->get();
+            // Группируем оценки по предметам и семестрам
+            $subjectsBySemester = $student->marks->groupBy(['subject_id', 'semester']);
 
-            // Статистика по предметам
-            $subjectsStatistics = $marks->groupBy('subject_id')->map(function ($subjectMarks, $subjectId) {
+            // Формируем структуру по семестрам (1-8)
+            $semestersStatistics = collect(range(1, 8))->map(function ($semester) use ($subjectsBySemester) {
+                $semesterSubjects = collect();
+
+                foreach ($subjectsBySemester as $subjectId => $semesters) {
+                    if (isset($semesters[$semester])) {
+                        $subject = $semesters[$semester]->first()->subject;
+                        $marks = $semesters[$semester]->pluck('mark');
+
+                        // Берем только первую оценку за семестр по этому предмету
+                        $firstMark = $marks->first();
+
+                        $semesterSubjects->push([
+                            'subject_id' => $subjectId,
+                            'subject_name' => $subject->full_name,
+                            'mark' => $firstMark,
+                        ]);
+                    }
+                }
+
+                if ($semesterSubjects->isEmpty()) {
+                    return null;
+                }
+
                 return [
-                    'subject_name' => $subjectMarks->first()->subject->full_name,
-                    'average_mark' => $subjectMarks->avg('mark') ?? 0,
-                    'marks_above_3' => $subjectMarks->where('mark', '>', 3)->count(),
-                    'marks_below_4' => $subjectMarks->where('mark', '<=', 3)->count(),
+                    'semester' => $semester,
+                    'subjects' => $semesterSubjects,
+                    'semester_average' => $semesterSubjects->avg('mark'),
+                    'has_threes' => $semesterSubjects->contains('mark', '<=', 3),
                 ];
-            });
+            })->filter();
 
-            // Процент семестров без троек
-            $semestersWithoutThrees = $marks->groupBy('semester')->filter(function ($semesterMarks) {
-                return $semesterMarks->where('mark', '<=', 3)->isEmpty();
-            })->count();
-
-            $totalSemesters = $marks->groupBy('semester')->count();
-            $percentageWithoutThrees = $totalSemesters > 0 ? ($semestersWithoutThrees / $totalSemesters) * 100 : 0;
+            // Общая статистика
+            $allMarks = $student->marks;
+            $percentageWithoutThrees = $semestersStatistics->isEmpty() ? 0 :
+                ($semestersStatistics->where('has_threes', false)->count() / $semestersStatistics->count()) * 100;
 
             return [
                 'student_id' => $student->id,
                 'student_name' => $student->name,
-                'subjects_statistics' => $subjectsStatistics,
+                'semesters' => $semestersStatistics,
+                'overall_average' => $allMarks->avg('mark') ?: 0,
                 'percentage_without_threes' => $percentageWithoutThrees,
             ];
         });
 
-        // Возвращаем представление с данными
-        return view('admin.statistics', [
+        return view('admin.group_statistics', [
             'group' => $group,
             'studentsStatistics' => $studentsStatistics,
         ]);

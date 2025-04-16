@@ -64,7 +64,7 @@
                                                     </div>
 
                                                     <!-- Поле для ввода оценки -->
-                                                    <div class="input-group" style="width: 150px;">
+                                                    <div class="input-group" style="width: 250px;">
                                                         <input type="number" name="mark" class="form-control" min="2" max="5" required placeholder="Оценка">
                                                         <button type="submit" class="btn btn-primary">
                                                             Сохранить

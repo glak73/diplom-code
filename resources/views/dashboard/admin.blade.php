@@ -26,32 +26,65 @@
 
         <!-- Статистика по успеваемости -->
         <div id="statisticsSection">
-            <h2 class="mt-4">Статистика по успеваемости</h2>
-            @foreach($statistics as $subjectStat)
+            <!-- Общая статистика по предметам -->
+            <h2 class="mt-4">Общая статистика по предметам</h2>
+            <div class="table-responsive mb-5">
+                <table class="table table-bordered">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Средний балл</th>
+                            <th>Количество оценок</th>
+                            <th>Средний балл (бюджет)</th>
+                            <th>Средний балл (внебюджет)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($subjectStatistics as $stat)
+                        <tr>
+                            <td>{{ $stat['subject_name'] }}</td>
+                            <td>{{ $stat['total_average'] }}</td>
+                            <td>{{ $stat['marks_count'] }}</td>
+                            <td>{{ $stat['budgetary_average'] }}</td>
+                            <td>{{ $stat['non_budgetary_average'] }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Детальная статистика по группам -->
+            <h2 class="mt-4">Детальная статистика по группам</h2>
+            @foreach($groupStatistics as $subjectStat)
                 <div class="mt-3">
                     <h3>Предмет: {{ $subjectStat['subject_name'] }}</h3>
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Группа</th>
-                                <th>Средний балл</th>
-                                <th>Детальная статистика</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($subjectStat['groups'] as $groupStat)
-                                <tr>
-                                    <td>{{ $groupStat['group_name'] }}</td>
-                                    <td>{{ $groupStat['average_mark'] }}</td>
-                                    <td>
-                                        <a href="{{ route('admin.group.detailed-statistics', $groupStat['group_id']) }}" class="btn btn-info btn-sm">
-                                            Подробнее
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    @foreach($subjectStat['groups'] as $groupStat)
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4>Группа: {{ $groupStat['group_name'] }}</h4>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Семестр</th>
+                                            <th>Средний балл</th>
+                                            <th>Количество оценок</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($groupStat['semesters'] as $semesterStat)
+                                            <tr>
+                                                <td>{{ $semesterStat['semester'] }}</td>
+                                                <td>{{ $semesterStat['average_mark'] }}</td>
+                                                <td>{{ $semesterStat['marks_count'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endforeach
         </div>
