@@ -62,6 +62,10 @@
                         <div class="card mb-4">
                             <div class="card-header">
                                 <h4>Группа: {{ $groupStat['group_name'] }}</h4>
+                                <a href="{{ route('admin.group.detailed-statistics', ['group' => $groupStat['group_id']]) }}"
+                                    class="btn btn-sm btn-info">
+                                     Подробная статистика
+                                 </a>
                             </div>
                             <div class="card-body">
                                 <table class="table table-bordered">
