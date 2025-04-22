@@ -7,65 +7,51 @@ use Illuminate\Support\Facades\DB;
 
 class MarksTableSeeder extends Seeder
 {
-    /**
-     * Заполняет таблицу marks данными.
-     *
-     * @return void
-     */
     public function run()
     {
-        // Очищаем таблицу перед заполнением
         DB::table('marks')->truncate();
-
-        // Получаем всех студентов (role = 'student')
         $students = DB::table('users')->where('role', 'student')->get();
-
-        // Получаем все предметы
         $subjects = DB::table('subjects')->get();
 
-        // Массив для хранения оценок
-        $marks = [];
-
-        // Для каждого студента
         foreach ($students as $student) {
-            // Получаем группу студента
             $groupId = $student->group_id;
-
-            // Получаем предметы для группы (из сидера групп)
             $groupSubjects = DB::table('student_groups')
                 ->where('id', $groupId)
                 ->value('subjects');
 
             $groupSubjects = json_decode($groupSubjects, true);
 
-            // Для каждого предмета в группе
             foreach ($groupSubjects as $subject) {
-                // Получаем семестры, в которых изучается предмет
                 $subjectSemesters = DB::table('subjects')
                     ->where('id', $subject['subject_id'])
                     ->value('semesters');
 
                 $subjectSemesters = json_decode($subjectSemesters, true);
 
-                // Для каждого семестра
                 foreach ($subjectSemesters as $semester) {
-                    // Генерируем случайную оценку от 2 до 5
-                    $mark = rand(2, 5);
+                    // Для группы отличников (group_id = 5) ставим только 4 или 5
+                    if ($groupId == 5) {
+                        $mark = rand(0, 1) ? 4 : 5; // 50% вероятность 4 или 5
+                    }
+                    // Для бюджетных групп (group_id 1 или 2) - оценки от 3 до 5
+                    elseif (in_array($groupId, [1, 2])) {
+                        $mark = rand(3, 5);
+                    }
+                    // Для внебюджетных групп (group_id 3 или 4) - оценки от 2 до 5
+                    else {
+                        $mark = rand(2, 5);
+                    }
 
-                    // Добавляем оценку в массив
-                    $marks[] = [
+                    DB::table('marks')->insert([
                         'student_id' => $student->id,
                         'subject_id' => $subject['subject_id'],
                         'mark' => $mark,
                         'semester' => $semester,
                         'created_at' => now(),
                         'updated_at' => now(),
-                    ];
+                    ]);
                 }
             }
         }
-
-        // Вставляем данные в таблицу marks
-        DB::table('marks')->insert($marks);
     }
 }

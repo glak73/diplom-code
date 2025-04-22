@@ -1,5 +1,4 @@
 @extends('layouts.app')
-
 @section('header')
 <div class="header-container">
     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -17,7 +16,6 @@
     </div>
 </div>
 @endsection
-
 @section('content')
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -26,7 +24,6 @@
             <i class="fas fa-arrow-left"></i> Назад
         </a>
     </div>
-
     @if($studentsStatistics->isEmpty())
         <div class="alert alert-info">
             В этой группе пока нет студентов или данных об успеваемости.
@@ -87,10 +84,10 @@
                             @php
                                 $semesterData = $studentStat['semesters']->firstWhere('semester', $semester);
                             @endphp
-                            <tr class="{{ $studentStat['percentage_without_threes'] < 100 ? 'table-warning' : '' }}">
+                            <tr class="{{ $studentStat['has_twos'] ? 'table-warning' : '' }}">
                                 <td class="font-weight-bold align-middle">
                                     {{ $studentStat['student_name'] }}
-                                    @if($studentStat['percentage_without_threes'] < 100)
+                                    @if($studentStat['has_twos'])
                                         <i class="fas fa-bell text-warning ml-2" title="Имеет задолженности"></i>
                                     @endif
                                 </td>
@@ -132,7 +129,6 @@
 </div>
 
 <div class="mt-5">
-
     <div class="debtors-section mt-5">
         <div class="section-header">
             <h2 class="mb-3 font-weight-bold">Список должников группы</h2>
@@ -143,7 +139,6 @@
                 </span>
             </div>
         </div>
-
         @if($debtors->isEmpty())
             <div class="alert alert-info border-0 shadow-sm">
                 <i class="fas fa-check-circle mr-2"></i>
@@ -194,6 +189,9 @@
             </div>
         @endif
     </div>
+</div>
+</div>
+
 <!-- Подключаем необходимые библиотеки -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

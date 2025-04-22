@@ -41,7 +41,6 @@ class AdminController extends Controller
     }
     public function detailedGroupStatistics(StudentGroup $group)
 {
-
     // Получаем студентов и их оценки
     $students = User::with([
         'marks' => function ($query) {
@@ -94,35 +93,34 @@ class AdminController extends Controller
                 'semester' => $semester,
                 'subjects' => $semesterSubjects,
                 'semester_average' => $semesterSubjects->avg('mark'),
-                'has_threes' => $semesterSubjects->contains('mark', '<=', 3),
+                'has_twos' => $semesterSubjects->contains('mark', 2), // Проверяем только на наличие двоек
                 'marks_distribution' => $marksDistribution
             ];
         })->filter();
 
         // Общая статистика
         $allMarks = $student->marks;
-        $percentageWithoutThrees = $semestersStatistics->isEmpty() ? 0 :
-            ($semestersStatistics->where('has_threes', false)->count() / $semestersStatistics->count()) * 100;
+        $hasAnyTwos = $semestersStatistics->contains('has_twos', true); // Есть ли хотя бы одна двойка
 
         return [
             'student_id' => $student->id,
             'student_name' => $student->name,
             'semesters' => $semestersStatistics,
             'overall_average' => $allMarks->avg('mark') ?: 0,
-            'percentage_without_threes' => $percentageWithoutThrees,
+            'has_twos' => $hasAnyTwos, // Флаг наличия двоек у студента
             'total_marks_distribution' => $this->calculateTotalMarksDistribution($semestersStatistics)
         ];
     });
 
-    // Определяем должников
+    // Определяем должников (только тех, у кого есть хотя бы одна двойка)
     $debtors = $studentsStatistics->filter(function ($studentStat) {
-        return $studentStat['percentage_without_threes'] < 100;
+        return $studentStat['has_twos'];
     })->map(function ($studentStat) {
         $debts = collect();
 
         foreach ($studentStat['semesters'] as $semester) {
             foreach ($semester['subjects'] as $subject) {
-                if ($subject['mark'] < 3) {
+                if ($subject['mark'] == 2) { // Только двойки
                     $debts->push([
                         'subject_name' => $subject['subject_name'],
                         'marks' => collect([$subject['mark']]),

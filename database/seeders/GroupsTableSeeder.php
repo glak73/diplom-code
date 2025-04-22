@@ -7,54 +7,49 @@ use Illuminate\Support\Facades\DB;
 
 class GroupsTableSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        // Очистка таблицы перед заполнением
         DB::table('student_groups')->truncate();
-
-        // Получаем список всех предметов из таблицы subjects
         $subjects = DB::table('subjects')->get();
 
-        // Создаем 3 группы
-        for ($i = 1; $i <= 3; $i++) {
-            $courseNumber = $i; // Номер курса (1, 2, 3)
-            $groupName = 'Группа ' . $i; // Название группы
-            $after9thGrade = 1; // Чередуем после 9 класса и после 11
+        // Бюджетные группы
+        $this->createGroup(1, 'Бюджетная группа A', true, $subjects);
+        $this->createGroup(2, 'Бюджетная группа B', true, $subjects);
 
-            // Создаем массив предметов для группы
-            $groupSubjects = [];
+        // Внебюджетные группы
+        $this->createGroup(3, 'Внебюджетная группа X', false, $subjects);
+        $this->createGroup(4, 'Внебюджетная группа Y', false, $subjects);
 
-            // Для каждого семестра (1-8) добавляем 2 предмета
-            for ($semester = 1; $semester <= 8; $semester++) {
-                // Выбираем 2 предмета для текущего семестра
-                $semesterSubjects = $subjects->filter(function ($subject) use ($semester) {
-                    $subjectSemesters = json_decode($subject->semesters, true);
-                    return in_array($semester, $subjectSemesters);
-                })->take(2);
+        // Специальная группа отличников (бюджетная)
+        $this->createGroup(5, 'Отличники', true, $subjects);
+    }
 
-                // Добавляем выбранные предметы в массив группы
-                foreach ($semesterSubjects as $subject) {
-                    $groupSubjects[] = [
-                        'subject_id' => $subject->id,
-                        'subject_name' => $subject->full_name,
-                        'semester' => $semester,
-                    ];
-                }
+    private function createGroup($number, $name, $isBudgetary, $subjects)
+    {
+        $groupSubjects = [];
+
+        // Для каждого семестра (1-8) добавляем 2 предмета
+        for ($semester = 1; $semester <= 8; $semester++) {
+            $semesterSubjects = $subjects->filter(function ($subject) use ($semester) {
+                $subjectSemesters = json_decode($subject->semesters, true);
+                return in_array($semester, $subjectSemesters);
+            })->take(2);
+
+            foreach ($semesterSubjects as $subject) {
+                $groupSubjects[] = [
+                    'subject_id' => $subject->id,
+                    'subject_name' => $subject->full_name,
+                    'semester' => $semester,
+                ];
             }
-
-            // Вставляем данные в таблицу student_groups
-            DB::table('student_groups')->insert([
-                'course_number' => $courseNumber,
-                'group_name' => $groupName,
-                'after_9th_grade' => $after9thGrade,
-                'subjects' => json_encode($groupSubjects), // Сохраняем массив предметов в формате JSON
-
-            ]);
         }
+
+        DB::table('student_groups')->insert([
+            'course_number' => $number,
+            'group_name' => $name,
+            'after_9th_grade' => true, // Можно настроить отдельно для каждой группы
+            'is_budgetary' => $isBudgetary,
+            'subjects' => json_encode($groupSubjects),
+        ]);
     }
 }
