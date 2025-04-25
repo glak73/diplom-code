@@ -16,13 +16,27 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('role')->default('student');
-            $table->unsignedBigInteger('group_id')->nullable();
+
+            // Для студентов
+            $table->unsignedBigInteger('group_id')->nullable()
+                  ->comment('Группа, в которой учится студент');
             $table->unsignedTinyInteger('course_number')->nullable()->default(1);
             $table->boolean('is_budgetary')->default(true);
+
+            // Для кураторов
+            $table->unsignedBigInteger('curated_group_id')->nullable()
+                  ->comment('Группа, куратором которой является пользователь');
+
             $table->string('password');
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
+
+            // Внешние ключи
+            // $table->foreign('group_id')->references('id')->on('student_groups')
+            //       ->onDelete('set null');
+            // $table->foreign('curated_group_id')->references('id')->on('student_groups')
+            //       ->onDelete('set null');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

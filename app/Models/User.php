@@ -24,6 +24,7 @@ class User extends Authenticatable
         'role',
         'is_budgetary',
         'group_id',
+        'curated_group_id',
     ];
 
     /**

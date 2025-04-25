@@ -20,6 +20,7 @@ class UsersTableSeeder extends Seeder
             'email' => 'admin@example.com',
             'role' => 'admin',
             'group_id' => null,
+            'curated_group_id' => null,
             'is_budgetary' => false,
             'password' => Hash::make('admin123'),
             'remember_token' => Str::random(10),
@@ -27,9 +28,16 @@ class UsersTableSeeder extends Seeder
             'updated_at' => now(),
         ];
 
-        // 20 преподавателей
+        // 20 преподавателей (первые 5 - кураторы групп 1-5)
         for ($i = 1; $i <= 20; $i++) {
-            $users[] = $this->createUser($i, 'teacher', null, false);
+            $userData = $this->createUser($i, 'teacher', null, false);
+
+            // Первые 5 учителей назначаем кураторами групп 1-5
+            if ($i <= 5) {
+                $userData['curated_group_id'] = $i;
+            }
+
+            $users[] = $userData;
         }
 
         // 20 студентов бюджетных групп (по 10 в каждой)
@@ -59,6 +67,7 @@ class UsersTableSeeder extends Seeder
             'email' => strtolower($role) . $number . '@example.com',
             'role' => $role,
             'group_id' => $groupId,
+            'curated_group_id' => null,
             'is_budgetary' => $isBudgetary,
             'password' => Hash::make('password'),
             'remember_token' => Str::random(10),
