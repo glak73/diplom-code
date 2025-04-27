@@ -39,69 +39,152 @@ class DashboardController extends Controller
      * Логика для студента.
      */
     protected function studentDashboard($user)
-    {
-        // Получаем группу студента
-        $group = StudentGroup::find($user->group_id);
+{
+    $group = $user->group;
 
-        if (!$group) {
-            return redirect()->route('dashboard')->with('error', 'Группа не найдена.');
+    if (!$group) {
+        return view('dashboard.student', [
+            'user' => $user,
+            'error' => 'Группа не найдена.'
+        ]);
+    }
+
+    try {
+        $subjectsData = collect(json_decode($group->subjects, true) ?? []);
+    } catch (\Exception $e) {
+        return view('dashboard.student', [
+            'user' => $user,
+            'error' => 'Ошибка при обработке данных о предметах.'
+        ]);
+    }
+
+    // Получаем ID всех предметов группы
+    $subjectIds = $subjectsData->pluck('subject_id')->filter()->unique()->toArray();
+
+    // Загружаем полные данные о предметах из базы
+    $subjects = Subject::whereIn('id', $subjectIds)->get()->keyBy('id');
+
+    // Нормализация структуры предметов
+    $normalizedSubjects = $subjectsData->map(function ($subjectData) use ($subjects) {
+        $subjectId = $subjectData['subject_id'] ?? null;
+        $dbSubject = $subjects[$subjectId] ?? null;
+
+        return [
+            'subject_id' => $subjectId,
+            'full_name' => $dbSubject->full_name ?? 'Неизвестный предмет',
+            'semester' => $subjectData['semester'] ?? 1,
+            'teacher_name' => $subjectData['teacher_name'] ?? 'Не указан',
+            'subject_name' => $dbSubject->full_name ?? 'Неизвестный предмет'
+        ];
+    })->filter(function ($subject) {
+        return !is_null($subject['subject_id']);
+    });
+
+    // Группируем предметы по семестрам
+    $subjectsBySemester = $normalizedSubjects->groupBy('semester')->sortKeys();
+
+    // Получаем оценки студента
+    $marks = $user->marks()
+        ->with('subject') // Добавляем загрузку связанного предмета
+        ->get()
+        ->keyBy('subject_id');
+
+    // Рассчитываем статистику
+    $averageMark = $marks->avg('mark') ? round($marks->avg('mark'), 2) : 0;
+
+    $semesterAverages = [];
+    $semesterDebts = [];
+    $totalSubjects = $normalizedSubjects->count();
+    $passedSubjects = 0;
+    $debtSubjects = collect();
+
+    foreach ($subjectsBySemester as $semester => $semesterSubjects) {
+        $sum = $count = $debts = 0;
+
+        foreach ($semesterSubjects as $subject) {
+            if (isset($marks[$subject['subject_id']])) {
+                $mark = $marks[$subject['subject_id']];
+                $sum += $mark->mark;
+                $count++;
+
+                if ($mark->mark >= 3) {
+                    $passedSubjects++;
+                } else {
+                    $debts++;
+                    $debtSubjects->push([
+                        'full_name' => $subject['full_name'],
+                        'subject_id' => $subject['subject_id'],
+                        'semester' => $semester,
+                        'teacher_name' => $subject['teacher_name']
+                    ]);
+                }
+            }
         }
 
-        // Извлекаем предметы из JSON-поля
-        $subjects = collect(json_decode($group->subjects, true));
-
-        // Группируем предметы по семестрам
-        $subjectsBySemester = $subjects->groupBy('semester');
-
-        // Получаем оценки студента
-        $marks = $user->marks()
-            ->with('subject')
-            ->get()
-            ->keyBy('subject_id');
-
-        // Передаем данные в представление
-        return view('dashboard.student', compact('subjectsBySemester', 'marks'));
+        $semesterAverages[$semester] = $count > 0 ? round($sum / $count, 2) : 0;
+        $semesterDebts[$semester] = $debts;
     }
+
+    return view('dashboard.student', [
+        'user' => $user,
+        'subjectsBySemester' => $subjectsBySemester,
+        'marks' => $marks,
+        'averageMark' => $averageMark,
+        'semesterAverages' => $semesterAverages,
+        'semesterDebts' => $semesterDebts,
+        'debtSubjects' => $debtSubjects,
+        'totalSubjects' => $totalSubjects,
+        'passedSubjects' => $passedSubjects
+    ]);
+}
 
     /**
      * Логика для учителя.
      */
     // Контроллер
-protected function teacherDashboard($user)
-{
-    // Получаем все предметы, которые ведет учитель
-    $subjects = Subject::where('teacher_id', $user->id)->get();
+    protected function teacherDashboard($user)
+    {
+        // Получаем все предметы, которые ведет учитель
+        $subjects = Subject::where('teacher_id', $user->id)->get();
 
-    $subjectsData = $subjects->map(function ($subject) {
-        $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
-            ->get();
+        $subjectsData = $subjects->map(function ($subject) {
+            $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
+                ->get();
 
-        $students = $groups->flatMap(function ($group) {
-            return $group->students;
+            $students = $groups->flatMap(function ($group) {
+                return $group->students;
+            });
+
+            // Исправление обработки semesters
+            $semesters = $subject->semesters;
+            if (is_string($semesters)) {
+                $semesters = json_decode($semesters, true) ?? [];
+            } elseif (!is_array($semesters)) {
+                $semesters = [];
+            }
+
+            return [
+                'subject' => $subject,
+                'groups' => $groups,
+                'students' => $students,
+                'semesters' => $semesters,
+            ];
         });
 
-        return [
-            'subject' => $subject,
-            'groups' => $groups,
-            'students' => $students,
-            'semesters' => json_decode($subject->semesters, true),
-        ];
-    });
+        // Если у преподавателя есть курируемая группа
+        $groupStatistics = null;
+        if ($user->curated_group_id) {
+            $group = StudentGroup::with(['students.marks' => function($query) {
+                $query->with('subject');
+            }])->find($user->curated_group_id);
 
-    // Если у преподавателя есть курируемая группа
-    $groupStatistics = null;
-    if ($user->curated_group_id) {
-        $group = StudentGroup::with(['students.marks' => function($query) {
-            $query->with('subject');
-        }])->find($user->curated_group_id);
-
-        if ($group) {
-            $groupStatistics = $this->prepareGroupStatistics($group);
+            if ($group) {
+                $groupStatistics = $this->prepareGroupStatistics($group);
+            }
         }
-    }
 
-    return view('dashboard.teacher', compact('subjectsData', 'groupStatistics', 'user'));
-}
+        return view('dashboard.teacher', compact('subjectsData', 'groupStatistics', 'user'));
+    }
 
 private function prepareGroupStatistics($group)
 {

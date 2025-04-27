@@ -1,20 +1,12 @@
-.debtors-section {
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    padding: 1.5rem;
-}
-
-.section-header {
+/* Common styles */
+.section-header, .header-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #e9ecef;
 }
 
-.debtors-stats {
+.debtors-stats, .header-stats {
     display: flex;
     gap: 1.5rem;
 }
@@ -26,6 +18,29 @@
     color: #666;
 }
 
+.debt-item, .marks-item, .semesters-item, .subject-item {
+    margin-bottom: 0.5rem;
+}
+
+.debt-item, .marks-item, .semesters-item {
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+/* Specific components */
+.debtors-section {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+}
+
+.section-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
 .debtors-table {
     border-radius: 8px;
     overflow: hidden;
@@ -35,17 +50,8 @@
     transition: background-color 0.2s ease;
 }
 
-.debtors-row:hover {
+.debtors-row:hover, .table-danger {
     background-color: #ffe6e6;
-}
-
-.debt-item,
-.marks-item,
-.semesters-item {
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
-    background-color: #f8f9fa;
-    border-radius: 4px;
 }
 
 .subject-name {
@@ -53,210 +59,221 @@
     color: #dc3545;
 }
 
+/* Table styles */
+.table th {
+    white-space: nowrap;
+    background-color: #f8f9fa;
+    padding: 1rem;
+    font-weight: 500;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 1rem;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f9f9f9;
+}
+
+/* Mark styles */
+.mark {
+    font-weight: bold;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.mark.text-danger {
+    background-color: #ffe6e6;
+    color: #dc3545;
+}
+
+.mark.text-success {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+/* Tab styles */
+.semester-tabs {
+    --tab-border-width: 2px;
+    --tab-border-color: #dee2e6;
+    --tab-active-border-color: #0056b3;
+    --tab-active-bg-color: #fff;
+    --tab-hover-border-color: #e9ecef;
+}
+
+.semester-tabs .nav-link {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    color: #495057;
+    border: var(--tab-border-width) solid var(--tab-border-color);
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+    transition: all 0.2s ease;
+}
+
+.semester-tabs .nav-link:hover {
+    border-color: var(--tab-hover-border-color);
+    color: #0056b3;
+}
+
+.semester-tabs .nav-link.active {
+    color: #0056b3;
+    background-color: var(--tab-active-bg-color);
+    border-color: var(--tab-active-border-color);
+    border-bottom-color: transparent;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Sortable columns */
+.sortable-column {
+    cursor: pointer;
+    position: relative;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.sortable-column:hover {
+    background-color: #f5f5f5;
+}
+
+.sortable-column::after {
+    content: '\25B8';
+    margin-left: 5px;
+    font-size: 12px;
+    color: #666;
+}
+
+.sortable-column[data-direction="desc"]::after {
+    content: '\25BE';
+}
+
+.sortable-column[data-direction="asc"]::after {
+    content: '\25B2';
+}
+
+.sortable-column.active {
+    background-color: #e9ecef;
+    font-weight: 500;
+}
+
+/* Mark distribution */
+.mark-distribution span {
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.mark-2 {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.mark-3 {
+    color: #fd7e14;
+}
+
+.mark-4 {
+    color: #ffc107;
+}
+
+.mark-5 {
+    color: #28a745;
+    font-weight: bold;
+}
+
+/* Common UI elements */
+.alert, .shadow-sm {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.progress {
+    border-radius: 1rem;
+    background-color: #f6f9fc;
+}
+
+.progress-bar {
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.list-group-item {
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Badges */
+.badge-danger {
+    background-color: #f5365c;
+}
+
+.badge-warning {
+    background-color: #fb6340;
+}
+
+.badge-info {
+    background-color: #11cdef;
+}
+
+.badge-success {
+    background-color: #2dce89;
+}
+
+.badge-primary {
+    background-color: #5e72e4;
+}
+
+/* Gradients */
+.bg-gradient-primary {
+    background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%) !important;
+}
+
+.bg-gradient-info {
+    background: linear-gradient(87deg, #11cdef 0, #1171ef 100%) !important;
+}
+
+.bg-gradient-success {
+    background: linear-gradient(87deg, #f5365c 0, #f56036 100%) !important;
+}
+
+/* Card */
+.card-header {
+    border-radius: 0.375rem 0.375rem 0 0 !important;
+    cursor: pointer;
+}
+
+/* Select2 */
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #ced4da;
+    padding: 0.375rem 0.75rem;
+}
+
+/* Responsive styles */
 @media (max-width: 768px) {
-    .section-header {
+    .section-header, .header-container {
         flex-direction: column;
         gap: 1rem;
     }
 
-    .debtors-stats {
+    .debtors-stats, .header-stats {
         justify-content: center;
     }
 
     .debtors-table {
         font-size: 0.9em;
     }
+
+    .semester-tabs .nav-link {
+        padding: 0.5rem 1rem;
+    }
+
+    .table th, .table td {
+        padding: 0.75rem;
+    }
 }
-    .header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .header-stats {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #666;
-        }
-
-        .semester-tabs {
-            --tab-border-width: 2px;
-            --tab-border-color: #dee2e6;
-            --tab-active-border-color: #0056b3;
-            --tab-active-bg-color: #fff;
-            --tab-hover-border-color: #e9ecef;
-        }
-
-        .semester-tabs .nav-link {
-            padding: 0.75rem 1.25rem;
-            font-size: 0.95rem;
-            color: #495057;
-            border: var(--tab-border-width) solid var(--tab-border-color);
-            border-top-left-radius: 0.25rem;
-            border-top-right-radius: 0.25rem;
-            transition: all 0.2s ease;
-        }
-
-        .semester-tabs .nav-link:hover {
-            border-color: var(--tab-hover-border-color);
-            color: #0056b3;
-        }
-
-        .semester-tabs .nav-link.active {
-            color: #0056b3;
-            background-color: var(--tab-active-bg-color);
-            border-color: var(--tab-active-border-color);
-            border-bottom-color: transparent;
-            font-weight: bold;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .table th {
-            white-space: nowrap;
-            background-color: #f8f9fa;
-            padding: 1rem;
-            font-weight: 500;
-        }
-
-        .table td {
-            vertical-align: middle;
-            padding: 1rem;
-        }
-
-        .table-striped tbody tr:nth-of-type(odd) {
-            background-color: #f9f9f9;
-        }
-
-        .table-danger {
-            background-color: #ffe6e6;
-        }
-
-        .mark {
-            font-weight: bold;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-        }
-
-        .mark.text-danger {
-            background-color: #ffe6e6;
-            color: #dc3545;
-        }
-
-        .mark.text-success {
-            background-color: #d4edda;
-            color: #28a745;
-        }
-
-        .subject-item {
-            margin-bottom: 0.5rem;
-        }
-
-        .debt-item,
-        .marks-item,
-        .semesters-item {
-            margin-bottom: 0.5rem;
-        }
-
-        .alert {
-            padding: 1rem;
-            border-radius: 0.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .shadow-sm {
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        @media (max-width: 768px) {
-            .header-container {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .header-stats {
-                justify-content: center;
-            }
-
-            .semester-tabs .nav-link {
-                padding: 0.5rem 1rem;
-            }
-
-            .table th,
-            .table td {
-                padding: 0.75rem;
-            }
-        }
-        .sortable-column {
-            cursor: pointer;
-            position: relative;
-            padding: 8px;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-
-        .sortable-column:hover {
-            background-color: #f5f5f5;
-        }
-
-        .sortable-column::after {
-            content: '\25B8'; /* Стрелка вниз */
-            margin-left: 5px;
-            font-size: 12px;
-            color: #666;
-        }
-
-        .sortable-column[data-direction="desc"]::after {
-            content: '\25BE'; /* Стрелка вверх */
-        }
-
-        .sortable-column[data-direction="asc"]::after {
-            content: '\25B2'; /* Стрелка вверх */
-        }
-
-        .sortable-column.active {
-            background-color: #e9ecef;
-            font-weight: 500;
-        }
-        .mark-distribution span {
-            display: inline-block;
-            margin-right: 10px;
-        }
-        .mark-2 { color: #dc3545; font-weight: bold; }
-        .mark-3 { color: #fd7e14; }
-        .mark-4 { color: #ffc107; }
-        .mark-5 { color: #28a745; font-weight: bold; }
-        .bg-gradient-primary {
-            background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%) !important;
-        }
-        .bg-gradient-info {
-            background: linear-gradient(87deg, #11cdef 0, #1171ef 100%) !important;
-        }
-        .bg-gradient-success {
-            background: linear-gradient(87deg, #f5365c 0, #f56036 100%) !important;
-        }
-        .card-header {
-            border-radius: 0.375rem 0.375rem 0 0 !important;
-        }
-        .select2-container--default .select2-selection--multiple {
-            border: 1px solid #ced4da;
-            padding: 0.375rem 0.75rem;
-        }
-        .progress {
-            border-radius: 1rem;
-            background-color: #f6f9fc;
-        }
-        .progress-bar {
-            font-size: 0.65rem;
-            font-weight: 600;
-        }
-        .badge-danger { background-color: #f5365c; }
-    .badge-warning { background-color: #fb6340; }
-    .badge-info { background-color: #11cdef; }
-    .badge-success { background-color: #2dce89; }

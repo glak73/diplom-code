@@ -20,4 +20,11 @@ class Subject extends Model
     {
         return $this->hasMany(Mark::class);
     }
+    public function teacher()
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
+    }
+    protected $casts = [
+        'semesters' => 'json'
+    ];
 }
