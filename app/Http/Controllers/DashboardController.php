@@ -143,59 +143,60 @@ class DashboardController extends Controller
      */
     // Контроллер
     protected function teacherDashboard($user)
-    {
-        // Получаем все предметы, которые ведет учитель
-        $subjects = Subject::where('teacher_id', $user->id)->get();
+{
+    // Получаем все предметы, которые ведет учитель
+    $subjects = Subject::where('teacher_id', $user->id)->get();
 
-        $subjectsData = $subjects->map(function ($subject) {
-            $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
-                ->get();
+    $subjectsData = $subjects->map(function ($subject) {
+        $groups = StudentGroup::whereJsonContains('subjects', [['subject_id' => $subject->id]])
+            ->get();
 
-            $students = $groups->flatMap(function ($group) {
-                return $group->students;
-            });
-
-            // Исправление обработки semesters
-            $semesters = $subject->semesters;
-            if (is_string($semesters)) {
-                $semesters = json_decode($semesters, true) ?? [];
-            } elseif (!is_array($semesters)) {
-                $semesters = [];
-            }
-
-            return [
-                'subject' => $subject,
-                'groups' => $groups,
-                'students' => $students,
-                'semesters' => $semesters,
-            ];
+        $students = $groups->flatMap(function ($group) {
+            return $group->students;
         });
 
-        // Если у преподавателя есть курируемая группа
-        $groupStatistics = null;
-        if ($user->curated_group_id) {
-            $group = StudentGroup::with(['students.marks' => function($query) {
-                $query->with('subject');
-            }])->find($user->curated_group_id);
+        // Получаем уникальные семестры для предмета
+        $semesters = $subject->semesters ?? [1, 2]; // По умолчанию 1 и 2 семестр
 
-            if ($group) {
-                $groupStatistics = $this->prepareGroupStatistics($group);
-            }
+        return [
+            'subject' => $subject,
+            'groups' => $groups,
+            'students' => $students,
+            'semesters' => is_array($semesters) ? $semesters : json_decode($semesters, true),
+        ];
+    });
+
+    // Остальная логика для курируемой группы...
+    $groupStatistics = null;
+    if ($user->curated_group_id) {
+        $group = StudentGroup::with(['students.marks' => function($query) {
+            $query->with('subject')->orderBy('semester');
+        }])->find($user->curated_group_id);
+
+        if ($group) {
+            $groupStatistics = $this->prepareGroupStatistics($group);
         }
-
-        return view('dashboard.teacher', compact('subjectsData', 'groupStatistics', 'user'));
     }
+
+    return view('dashboard.teacher', compact('subjectsData', 'groupStatistics', 'user'));
+}
 
 private function prepareGroupStatistics($group)
 {
-    // Получаем всех студентов группы с их оценками
     $students = $group->students->map(function ($student) {
-        // Получаем все оценки студента с информацией о предметах
-        $marks = $student->marks->load('subject');
+        // Группируем оценки по предметам и семестрам
+        $marksBySubject = $student->marks->groupBy('subject_id');
 
-        // Группируем оценки по семестрам (1-8)
-        $semesters = collect(range(1, 8))->map(function ($semester) use ($marks) {
-            $semesterMarks = $marks->where('semester', $semester);
+        $processedMarks = collect();
+        foreach ($marksBySubject as $subjectId => $marks) {
+            // Берем только последнюю оценку по каждому предмету в каждом семестре
+            $marksBySemester = $marks->groupBy('semester')->map->last();
+            $processedMarks = $processedMarks->merge($marksBySemester);
+        }
+
+        // Остальная логика обработки студента...
+        $semesters = collect(range(1, 8))->map(function ($semester) use ($processedMarks) {
+            $semesterMarks = $processedMarks->where('semester', $semester);
 
             return [
                 'semester' => $semester,
@@ -204,16 +205,15 @@ private function prepareGroupStatistics($group)
             ];
         });
 
-        // Фильтруем только плохие оценки (2)
-        $badMarks = $marks->where('mark', '<', 3);
+        $badMarks = $processedMarks->where('mark', '<', 3);
 
         return [
             'id' => $student->id,
             'name' => $student->name,
+            'marks' => $processedMarks,
             'email' => $student->email,
             'is_budgetary' => $student->is_budgetary,
             'semesters' => $semesters,
-            'marks' => $marks, // Все оценки для таблицы должников
             'overall_average' => $marks->avg('mark') ? round($marks->avg('mark'), 2) : null,
             'debts_count' => $badMarks->count()
         ];

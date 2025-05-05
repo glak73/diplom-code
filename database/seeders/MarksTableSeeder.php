@@ -22,24 +22,33 @@ class MarksTableSeeder extends Seeder
             $groupSubjects = json_decode($groupSubjects, true);
 
             foreach ($groupSubjects as $subject) {
+                // Получаем семестры для предмета
                 $subjectSemesters = DB::table('subjects')
                     ->where('id', $subject['subject_id'])
                     ->value('semesters');
 
-                $subjectSemesters = json_decode($subjectSemesters, true);
+                $subjectSemesters = json_decode($subjectSemesters, true) ?? [1, 2]; // По умолчанию 1 и 2 семестр
 
+                // Для каждого семестра создаем только одну оценку
                 foreach ($subjectSemesters as $semester) {
-                    // Для группы отличников (group_id = 5) ставим только 4 или 5
+                    // Проверяем, не была ли уже создана оценка для этого студента по этому предмету в этом семестре
+                    $existingMark = DB::table('marks')
+                        ->where('student_id', $student->id)
+                        ->where('subject_id', $subject['subject_id'])
+                        ->where('semester', $semester)
+                        ->exists();
+
+                    if ($existingMark) {
+                        continue; // Пропускаем, если оценка уже существует
+                    }
+
+                    // Генерация оценки в зависимости от группы
                     if ($groupId == 5) {
                         $mark = rand(0, 1) ? 4 : 5; // 50% вероятность 4 или 5
-                    }
-                    // Для бюджетных групп (group_id 1 или 2) - оценки от 3 до 5
-                    elseif (in_array($groupId, [1, 2])) {
-                        $mark = rand(3, 5);
-                    }
-                    // Для внебюджетных групп (group_id 3 или 4) - оценки от 2 до 5
-                    else {
-                        $mark = rand(2, 5);
+                    } elseif (in_array($groupId, [1, 2])) {
+                        $mark = rand(3, 5); // Для бюджетных групп
+                    } else {
+                        $mark = rand(2, 5); // Для внебюджетных групп
                     }
 
                     DB::table('marks')->insert([

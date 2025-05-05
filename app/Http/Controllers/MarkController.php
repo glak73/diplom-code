@@ -30,26 +30,25 @@ class MarkController extends Controller
 
     public function store(Request $request)
 {
-    // Валидация данных
     $request->validate([
         'student_id' => 'required|exists:users,id',
         'subject_id' => 'required|exists:subjects,id',
         'mark' => 'required|integer|min:2|max:5',
-        'semester' => 'required|integer|min:1|max:8', // Добавлено правило для semester
+        'semester' => 'required|integer|min:1|max:8',
     ]);
 
-    // Создание записи в таблице marks
-    Mark::create([
-        'student_id' => $request->student_id,
-        'subject_id' => $request->subject_id,
-        'mark' => $request->mark,
-        'semester' => $request->semester, // Добавлено значение semester
-    ]);
+    // Находим или создаем оценку
+    $mark = Mark::updateOrCreate(
+        [
+            'student_id' => $request->student_id,
+            'subject_id' => $request->subject_id,
+            'semester' => $request->semester,
+        ],
+        ['mark' => $request->mark]
+    );
 
-    // Перенаправление с сообщением об успехе
-    return redirect()->route('dashboard')->with('success', 'Оценка успешно добавлена.');
+    return redirect()->back()->with('success', 'Оценка сохранена');
 }
-
     /**
      * Display the specified resource.
      */
