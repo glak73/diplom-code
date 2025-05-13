@@ -7,6 +7,15 @@
 @endsection
 
 @section('content')
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 <div class="container py-4">
     <!-- Приветствие и сообщения -->
     <div class="card bg-light mb-4 border-0 shadow-sm">
@@ -46,7 +55,7 @@
     </div>
 
     <!-- Статистика по успеваемости -->
-    <div id="statisticsSection" class="mb-5">
+    <div id="statisticsSection" class="mb-5" style="display: none;">
         <!-- Общая статистика по предметам -->
         <div class="card shadow mb-5">
             <div class="card-header bg-gradient-primary text-white">
@@ -115,69 +124,62 @@
                 </h2>
             </div>
             <div class="card-body">
-                <div class="accordion" id="subjectsAccordion">
-                    @foreach($groupStatistics as $subjectStat)
-                    <div class="card">
-                        <div class="card-header" id="heading{{ $subjectStat['subject_id'] }}">
-                            <h3 class="mb-0">
-                                <button class="btn btn-link btn-block text-left text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#collapse{{ $subjectStat['subject_id'] }}" aria-expanded="true" aria-controls="collapse{{ $subjectStat['subject_id'] }}">
-                                    <i class="fas fa-book mr-2"></i>{{ $subjectStat['subject_name'] }}
-                                </button>
-                            </h3>
-                        </div>
+                @foreach($groupStatistics as $subjectStat)
+                <div class="mb-4">
+                    <!-- Заголовок предмета -->
+                    <h3 class="font-semibold text-lg mb-2">
+                        <i class="fas fa-book mr-2"></i>{{ $subjectStat['subject_name'] }}
+                    </h3>
 
-                        <div id="collapse{{ $subjectStat['subject_id'] }}" class="collapse show" aria-labelledby="heading{{ $subjectStat['subject_id'] }}" data-parent="#subjectsAccordion">
-                            <div class="card-body">
-                                <div class="row">
-                                    @foreach($subjectStat['groups'] as $groupStat)
-                                    <div class="col-md-6 mb-4">
-                                        <div class="card h-100 shadow-sm">
-                                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                                                <h4 class="mb-0">
-                                                    <i class="fas fa-user-graduate mr-2"></i>{{ $groupStat['group_name'] }}
-                                                </h4>
-                                                <a href="{{ route('admin.group.detailed-statistics', ['group' => $groupStat['group_id']]) }}" class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-search mr-1"></i>Подробнее
-                                                </a>
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <table class="table table-sm table-hover">
-                                                        <thead class="thead-light">
-                                                            <tr>
-                                                                <th>Семестр</th>
-                                                                <th>Средний</th>
-                                                                <th>Оценок</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @foreach($groupStat['semesters'] as $semesterStat)
-                                                            <tr>
-                                                                <td>{{ $semesterStat['semester'] }}</td>
-                                                                <td>
-                                                                    <span class="badge badge-{{ getMarkColor($semesterStat['average_mark']) }}">
-                                                                        {{ $semesterStat['average_mark'] }}
-                                                                    </span>
-                                                                </td>
-                                                                <td>{{ $semesterStat['marks_count'] }}</td>
-                                                            </tr>
-                                                            @endforeach
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                            <div class="card-footer bg-light">
-                                                <small class="text-muted">Общий средний: <strong>{{ $groupStat['overall_average'] }}</strong></small>
-                                            </div>
-                                        </div>
+                    <!-- Содержимое -->
+                    <div class="row">
+                        @foreach($subjectStat['groups'] as $groupStat)
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                    <h4 class="mb-0">
+                                        <i class="fas fa-user-graduate mr-2"></i>{{ $groupStat['group_name'] }}
+                                    </h4>
+                                    <a href="{{ route('admin.group.detailed-statistics', ['group' => $groupStat['group_id']]) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-search mr-1"></i>Подробнее
+                                    </a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Семестр</th>
+                                                    <th>Средний</th>
+                                                    <th>Оценок</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($groupStat['semesters'] as $semesterStat)
+                                                <tr>
+                                                    <td>{{ $semesterStat['semester'] }}</td>
+                                                    <td>
+                                                        <span class="badge badge-{{ getMarkColor($semesterStat['average_mark']) }}">
+                                                            {{ $semesterStat['average_mark'] }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ $semesterStat['marks_count'] }}</td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
                                     </div>
-                                    @endforeach
+                                </div>
+                                <div class="card-footer bg-light">
+                                    <small class="text-muted">Общий средний: <strong>{{ $groupStat['overall_average'] }}</strong></small>
                                 </div>
                             </div>
                         </div>
+                        @endforeach
                     </div>
-                    @endforeach
                 </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -192,6 +194,7 @@
         <div class="card-body">
             <form action="{{ route('group.create') }}" method="POST">
                 @csrf
+
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
@@ -199,6 +202,7 @@
                             <input type="text" name="group_name" class="form-control" required>
                         </div>
                     </div>
+
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="course_number" class="font-weight-bold">Номер курса</label>
@@ -209,6 +213,7 @@
                             </select>
                         </div>
                     </div>
+
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="after_9th_grade" class="font-weight-bold">После 9 класса?</label>
@@ -224,7 +229,16 @@
                     <label for="subjects" class="font-weight-bold">Предметы</label>
                     <select name="subjects[]" id="subjects" class="form-control select2" multiple="multiple" required style="width: 100%;">
                         @foreach($subjects as $subject)
-                            <option value="{{ $subject->id }}">{{ $subject->full_name }}</option>
+                            @php
+                                // Получаем семестры - если это строка, декодируем, если массив - используем как есть
+                                $semesters = is_array($subject->semesters)
+                                    ? $subject->semesters
+                                    : json_decode($subject->semesters, true);
+                                $semestersStr = is_array($semesters) ? implode(', ', $semesters) : $semesters;
+                            @endphp
+                            <option value="{{ $subject->id }}" data-semesters="{{ json_encode($semesters) }}">
+                                {{ $subject->full_name }} (Семестры: {{ $semestersStr }})
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -237,7 +251,7 @@
     </div>
 
     <!-- Форма регистрации пользователя -->
-    <div id="userFormSection" class="card shadow" style="display: none;">
+    <div id="userFormSection" class="card shadow mb-5" style="display: none;">
         <div class="card-header bg-gradient-info text-white">
             <h2 class="h4 mb-0">
                 <i class="fas fa-user-plus mr-2"></i>Регистрация нового пользователя
@@ -263,7 +277,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
@@ -278,12 +291,10 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="password_confirmation" class="font-weight-bold">Подтверждение пароля</label>
                     <input type="password" name="password_confirmation" class="form-control" required>
                 </div>
-
                 <div id="studentFields" class="border-top pt-3 mt-3">
                     <div class="row">
                         <div class="col-md-4">
@@ -313,7 +324,6 @@
                         </div>
                     </div>
                 </div>
-
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-user-check mr-2"></i>Зарегистрировать
                 </button>
@@ -325,55 +335,112 @@
 <!-- Подключаем необходимые библиотеки -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<style>
-
-</style>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script>
-$(document).ready(function() {
-    // Инициализация Select2
-    $('.select2').select2({
-        placeholder: "Выберите предметы",
-        allowClear: true
-    });
+    $(document).ready(function() {
+        // Инициализация Select2
+        $('.select2').select2({
+            placeholder: "Выберите предметы",
+            allowClear: true
+        });
 
-    // Сворачивание/разворачивание секций
-    $('#toggleStatistics').click(function() {
-        $('#statisticsSection').slideToggle();
-        $(this).find('i').toggleClass('fa-chart-bar fa-eye-slash');
-    });
+        // Управление отображением секций
+        $('#toggleStatistics').click(function() {
+            $('#statisticsSection').slideToggle();
+            $(this).find('i').toggleClass('fa-chart-bar fa-eye-slash');
+        });
 
-    $('#toggleGroupForm').click(function() {
-        $('#groupFormSection').slideToggle();
-        $(this).find('i').toggleClass('fa-users fa-eye-slash');
-    });
+        $('#toggleGroupForm').click(function() {
+            $('#groupFormSection').slideToggle();
+            $(this).find('i').toggleClass('fa-users fa-eye-slash');
+        });
 
-    $('#toggleUserForm').click(function() {
-        $('#userFormSection').slideToggle();
-        $(this).find('i').toggleClass('fa-user-plus fa-eye-slash');
-    });
+        $('#toggleUserForm').click(function() {
+            $('#userFormSection').slideToggle();
+            $(this).find('i').toggleClass('fa-user-plus fa-eye-slash');
+        });
 
-    // Переключение полей студента
-    $('#role').change(function() {
-        if ($(this).val() === 'student') {
-            $('#studentFields').slideDown();
-        } else {
-            $('#studentFields').slideUp();
-        }
-    }).trigger('change');
+        // Управление полями формы в зависимости от роли
+        $('#role').change(function() {
+            if ($(this).val() === 'student') {
+                $('#studentFields').slideDown();
+            } else {
+                $('#studentFields').slideUp();
+            }
+        }).trigger('change');
 
-    // Обработка отправки формы
-    $('#registrationForm').submit(function() {
-        if ($('#role').val() === 'teacher') {
-            $('#group_id').val('');
-            $('#course_number').val('');
-            $('#is_budgetary').val('1');
-        }
+        // Обработка выбора предметов для группы
+        $('#subjects').on('change', function() {
+            const selectedSubjects = $(this).val();
+            const container = $('#semesters-container');
+            container.empty();
+
+            if (selectedSubjects && selectedSubjects.length > 0) {
+                // Получаем данные о предметах
+                const subjectsData = @json($subjects->keyBy('id'));
+
+                selectedSubjects.forEach(function(subjectId) {
+                    const subject = subjectsData[subjectId];
+                    if (subject) {
+                        const subjectDiv = $(`
+                            <div class="card mb-3 subject-semester-card" data-subject-id="${subjectId}">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">${subject.full_name}</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="semester-checkboxes">
+                                        <label class="font-weight-bold">Выберите семестры:</label>
+                                        <div class="row">
+                                            ${[1, 2, 3, 4, 5, 6, 7, 8].map(semester => `
+                                                <div class="col-md-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input semester-checkbox"
+                                                               type="checkbox"
+                                                               name="subjects[${subjectId}][semesters][]"
+                                                               value="${semester}"
+                                                               id="subject-${subjectId}-semester-${semester}">
+                                                        <label class="form-check-label" for="subject-${subjectId}-semester-${semester}">
+                                                            Семестр ${semester}
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                        container.append(subjectDiv);
+                    }
+                });
+            }
+        });
+
+        // Валидация формы перед отправкой
+        $('#groupForm').on('submit', function(e) {
+            // Проверяем, что для каждого предмета выбран хотя бы один семестр
+            let isValid = true;
+            $('.subject-semester-card').each(function() {
+                const subjectId = $(this).data('subject-id');
+                const checkedSemesters = $(this).find('.semester-checkbox:checked').length;
+
+                if (checkedSemesters === 0) {
+                    isValid = false;
+                    $(this).find('.card-header').addClass('bg-danger text-white');
+                } else {
+                    $(this).find('.card-header').removeClass('bg-danger text-white');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Для каждого предмета необходимо выбрать хотя бы один семестр!');
+            }
+        });
     });
-});
 </script>
 @endsection

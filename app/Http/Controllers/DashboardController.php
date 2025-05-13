@@ -83,14 +83,25 @@ class DashboardController extends Controller
     // Группируем предметы по семестрам
     $subjectsBySemester = $normalizedSubjects->groupBy('semester')->sortKeys();
 
-    // Получаем оценки студента
+    // Получаем оценки студента, группируем по предмету и семестру
     $marks = $user->marks()
-        ->with('subject') // Добавляем загрузку связанного предмета
+        ->with('subject')
         ->get()
-        ->keyBy('subject_id');
+        ->groupBy(['subject_id', 'semester'])
+        ->map(function ($subjectMarks) {
+            return $subjectMarks->map(function ($semesterMarks) {
+                // Берем последнюю оценку по дате создания
+                return $semesterMarks->sortByDesc('created_at')->first();
+            });
+        });
 
-    // Рассчитываем статистику
-    $averageMark = $marks->avg('mark') ? round($marks->avg('mark'), 2) : 0;
+    // Создаем плоскую структуру оценок для совместимости с view
+    $flattenedMarks = $marks->map(function ($subjectMarks) {
+        return $subjectMarks->first();
+    })->filter();
+
+    // Рассчитываем общий средний балл
+    $averageMark = $flattenedMarks->avg('mark') ? round($flattenedMarks->avg('mark'), 2) : 0;
 
     $semesterAverages = [];
     $semesterDebts = [];
@@ -102,8 +113,11 @@ class DashboardController extends Controller
         $sum = $count = $debts = 0;
 
         foreach ($semesterSubjects as $subject) {
-            if (isset($marks[$subject['subject_id']])) {
-                $mark = $marks[$subject['subject_id']];
+            $subjectId = $subject['subject_id'];
+
+            // Проверяем наличие оценки для этого предмета и семестра
+            if (isset($marks[$subjectId][$semester])) {
+                $mark = $marks[$subjectId][$semester];
                 $sum += $mark->mark;
                 $count++;
 
@@ -113,7 +127,7 @@ class DashboardController extends Controller
                     $debts++;
                     $debtSubjects->push([
                         'full_name' => $subject['full_name'],
-                        'subject_id' => $subject['subject_id'],
+                        'subject_id' => $subjectId,
                         'semester' => $semester,
                         'teacher_name' => $subject['teacher_name']
                     ]);
@@ -128,7 +142,8 @@ class DashboardController extends Controller
     return view('dashboard.student', [
         'user' => $user,
         'subjectsBySemester' => $subjectsBySemester,
-        'marks' => $marks,
+        'marks' => $flattenedMarks->keyBy('subject_id'), // плоская структура для совместимости
+        'marksBySemester' => $marks, // полная структура с группировкой по семестрам
         'averageMark' => $averageMark,
         'semesterAverages' => $semesterAverages,
         'semesterDebts' => $semesterDebts,
