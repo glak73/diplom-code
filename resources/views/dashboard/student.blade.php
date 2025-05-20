@@ -40,8 +40,8 @@
         <ul class="mb-0">
             @foreach($debtSubjects as $subject)
             <li>
-                {{ $subject['full_name'] }} (Семестр {{ $subject['semester'] }}) -
-                Преподаватель: {{ $subject['teacher_name'] }}
+                {{ $subject['full_name'] }} (Семестр {{ $subject['semester'] }})
+
             </li>
             @endforeach
         </ul>
